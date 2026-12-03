@@ -17,7 +17,7 @@ main{align-self:center;text-align:center;margin:0 auto;padding:8px 14px 48px;wid
 <header><span class="mark" aria-hidden="true">A</span> ARMSTRONG CONCEPT</header>
 <main id="error">
 <h1>404</h1>
-<div class="scene"><canvas width="700" height="274" role="img" aria-label="An illustrated explorer pulls a rope, jumps, and lands beside a trail marker."></canvas></div>
+<div class="scene"><canvas width="700" height="274" role="img" aria-label="An illustrated explorer brings two wires together, gets a cartoon shock, and lands beside a trail marker."></canvas></div>
 <h2>Off the trail.</h2>
 <p>We couldn’t find that page. Let’s get you back on the path.</p>
 <div class="actions"><a class="primary" href="/armstrong-animated-404/?home">Go home</a><button class="replay" type="button">↻ Replay animation</button></div>
@@ -100,30 +100,55 @@ function landscape() {
   }
 }
 
-function pose(time) {
-  const t = time / 1000;
-  const charge = Math.max(0,Math.min(1,(t-6.0)/.65));
-  const flight = Math.max(0,Math.min(1,(t-6.65)/1.06));
-  const land = Math.max(0,1-Math.abs(t-7.76)/.15);
-  const jump = 111*4*flight*(1-flight);
-  const bobs = t < 6.65 ? Math.sin(t*Math.PI*1.4) * (.5 + charge) : 0;
-  const pull = t < 6.65 ? Math.sin(t*Math.PI*1.4)*.5+.5 : 0;
-  return {jump, bobs, pull, land, charge: t<6.65 ? charge : 0, flight};
+const contact = 6650;
+const takeoff = 6790;
+
+function ease(value) {
+  const fraction = Math.max(0, Math.min(1, value));
+  return fraction * fraction * (3 - 2 * fraction);
 }
+
+function pose(time) {
+  const lift = ease((time - 600) / 1000);
+  const firstTry = ease((time - 1700) / 1700) * (1 - ease((time - 3650) / 700));
+  const join = ease((time - 4540) / (contact - 4540));
+  const recoil = ease((time - takeoff) / 190);
+  const settle = ease((time - 8010) / 1000);
+  const gap = (40 - 21 * firstTry - 31 * join) * (1 - recoil) + 54 * recoil * (1 - settle) + 40 * settle;
+  const flight = Math.max(0, Math.min(1, (time - takeoff) / 1080));
+  const jump = 111 * 4 * flight * (1 - flight);
+  const land = Math.max(0, 1 - Math.abs(time - 7910) / 190);
+  return {gap, lift, join, recoil, settle, flight, jump, land};
+}
+
 function explorer(time) {
-  const {jump,bobs,pull,land,charge,flight} = pose(time);
-  const x = 350-10*pull+(jump>0?Math.sin(flight*Math.PI*2)*11:0);
-  const y = 229-jump+bobs+9*land+8*charge;
-  const lean = -.13*pull+.12*charge + (jump>0 ? (flight-.5)*.62 : 0);
-  ellipse(351,231,Math.max(9,37-jump*.24),5,'#85967640');
-  const handX = x + 24;
-  const handY = y - 58;
-  const wave = Math.sin(time*.012)*12*pull;
-  line('#566044',2.9,p=>{
-    p.moveTo(196,229);
-    p.bezierCurveTo(241,231,291,236-wave,handX,handY);
-    p.bezierCurveTo(395,239+wave,437,230,476,228);
+  const {gap,lift,join,recoil,settle,flight,jump,land} = pose(time);
+  const shock = time >= contact && time < takeoff;
+  const tremor = shock ? Math.sin((time-contact)*.19)*3 : 0;
+  const x = 350+tremor+Math.sin(flight*Math.PI*2)*9;
+  const y = 229-jump+9*land+4*join*(1-recoil);
+  const lean = -.1*join*(1-recoil)+(jump>0 ? (flight-.5)*.62 : 0);
+  const armHeight = -40-20*lift+20*settle-18*recoil*(1-settle);
+  const armSpan = gap+4;
+  const arms = [-1,1].map(side => {
+    const hand = {x:side*armSpan,y:armHeight};
+    const tip = {x:side*Math.max(0,gap-9),y:armHeight-4};
+    return {side,hand,tip};
   });
+  const localToScene = point => ({
+    x:x+point.x*Math.cos(lean)-point.y*Math.sin(lean),
+    y:y+point.x*Math.sin(lean)+point.y*Math.cos(lean)
+  });
+  ellipse(351,231,Math.max(9,37-jump*.24),5,'#85967640');
+  for (const {side,tip,hand} of arms) {
+    const grip = localToScene(hand);
+    const end = localToScene(tip);
+    line(side<0 ? '#32453a' : '#87533b',3.5,p=>{
+      p.moveTo(350+side*157,230);
+      p.bezierCurveTo(350+side*80,240,grip.x+side*13,grip.y+35,grip.x,grip.y);
+      p.lineTo(end.x+side*5,end.y+1);
+    });
+  }
   ctx.save();
   ctx.translate(x,y);
   ctx.rotate(lean);
@@ -142,11 +167,16 @@ function explorer(time) {
   segment(2,-75,4,-30,'#b3753d',2);
   box(-17,-58,13,11,2,'#e6b66c');
   segment(-19,-74,-24,-40,'#67483a',5);
-  const arm = jump>0 ? 22 : 0;
-  line('#bd8348',12,p=>{p.moveTo(-21,-68);p.lineTo(-34-arm,-54-arm);p.lineTo(-24-arm,-48-arm);});
-  ellipse(-23-arm,-48-arm,6,6,'#bd8063');
-  line('#dfa25a',12,p=>{p.moveTo(19,-68);p.lineTo(34+arm,-52-arm);p.lineTo(24+arm,-58-arm);});
-  ellipse(24+arm,-58-arm,6,6,'#c28d70');
+  for (const {side,hand,tip} of arms) {
+    line(side<0 ? '#bd8348' : '#dfa25a',11,p=>{
+      p.moveTo(side*20,-67);
+      p.lineTo(side*(Math.max(23,armSpan*.74)+6),hand.y+11);
+      p.lineTo(hand.x,hand.y);
+    });
+    ellipse(hand.x,hand.y,5.6,5.5,'#c28d70');
+    segment(hand.x-side*4,hand.y-1,tip.x+side*4,tip.y+1,side<0 ? '#32453a' : '#87533b',3);
+    segment(tip.x+side*4,tip.y+1,tip.x,tip.y,'#a97037',2.4);
+  }
   ellipse(0,-91,22,24,'#ad7158');
   ellipse(-20,-87,5,7,'#b77c60');
   ellipse(20,-87,5,7,'#b77c60');
@@ -168,14 +198,20 @@ function explorer(time) {
   box(-22,-108,43,8,3,'#41573d');
   ellipse(2,-101,30,4,'#4d6645');
   ctx.restore();
-  const burst = Math.max(0,1-Math.abs(time-6690)/360);
+  const burst = time >= contact ? Math.max(0,1-(time-contact)/460) : 0;
   if (burst) {
     ctx.save();
-    ctx.globalAlpha=burst*.85;
+    ctx.globalAlpha=burst;
+    const spark = localToScene({x:0,y:armHeight-4});
+    path('#fff7c0',p=>{
+      p.moveTo(spark.x+6,spark.y-19);p.lineTo(spark.x-8,spark.y+1);
+      p.lineTo(spark.x-1,spark.y+2);p.lineTo(spark.x-6,spark.y+15);
+      p.lineTo(spark.x+12,spark.y-5);p.lineTo(spark.x+4,spark.y-5);p.closePath();
+    });
     for (let i=0;i<10;i++) {
       const a=i*Math.PI/5;
-      const r=53+(1-burst)*50;
-      segment(x+Math.cos(a)*r,y-58+Math.sin(a)*r,x+Math.cos(a)*(r+8),y-58+Math.sin(a)*(r+8),'#b68e46',2.4);
+      const r=12+(1-burst)*67;
+      segment(spark.x+Math.cos(a)*r,spark.y+Math.sin(a)*r,spark.x+Math.cos(a)*(r+8),spark.y+Math.sin(a)*(r+8),'#b68e46',2.4);
     }
     ctx.restore();
   }
