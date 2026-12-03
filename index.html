@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7ef">
+<title>Off the trail | Armstrong Concept</title>
+<style>
+:root{color-scheme:light;--paper:#f8f7ef;--ink:#202e25;--pine:#2d5b42;font:16px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;grid-template-rows:auto 1fr}header{padding:clamp(18px,4vw,44px);font-size:11px;letter-spacing:.2em;font-weight:800;display:flex;align-items:center;gap:10px}.mark{display:grid;place-items:center;width:31px;height:31px;background:#dce8ce;color:var(--pine);border-radius:50%;letter-spacing:0;font:700 18px Georgia,serif}
+main{align-self:center;text-align:center;margin:0 auto;padding:8px 14px 48px;width:min(100%,860px)}h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:.94;letter-spacing:-.055em}h1{font-size:clamp(70px,13vw,144px);color:var(--pine)}h2{font-size:clamp(30px,6vw,56px)}p{margin:15px auto 23px;color:#4e5f52;max-width:35ch}
+.scene{width:min(100%,650px);margin:clamp(-40px,-4vw,-14px) auto 14px;position:relative}canvas{display:block;width:100%;height:auto}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.actions a,.actions button{padding:9px 17px;border-radius:40px;font:650 14px/1.4 system-ui;text-decoration:none;cursor:pointer}.primary{color:white;background:var(--pine);border:1px solid var(--pine)}.primary:hover{background:#1d432f}.replay{color:var(--pine);background:transparent;border:1px solid #abbaa7}.replay:hover{background:#e8eedd}:focus-visible{outline:2px solid #7f5625;outline-offset:4px}[hidden]{display:none!important}
+.home h1{font-size:clamp(48px,9vw,90px)}.home{padding-bottom:12vh}
+</style>
+</head>
+<body>
+<header><span class="mark" aria-hidden="true">A</span> ARMSTRONG CONCEPT</header>
+<main id="error">
+<h1>404</h1>
+<div class="scene"><canvas width="700" height="274" role="img" aria-label="An illustrated explorer pulls a rope, jumps, and lands beside a trail marker."></canvas></div>
+<h2>Off the trail.</h2>
+<p>We couldn’t find that page. Let’s get you back on the path.</p>
+<div class="actions"><a class="primary" href="/armstrong-animated-404/?home">Go home</a><button class="replay" type="button">↻ Replay animation</button></div>
+</main>
+<main class="home" id="home" hidden>
+<h1>Armstrong Concept</h1>
+<p>An animated 404 page experiment.</p>
+<div class="actions"><a class="primary" href="/armstrong-animated-404/">Try the 404 demo</a></div>
+</main>
+<script>
+const home = new URLSearchParams(location.search).has('home');
+document.querySelector('#home').hidden = !home;
+document.querySelector('#error').hidden = home;
+if (home) document.title = 'Home | Armstrong Concept';
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+const length = 9700;
+let started;
+let frame;
+let looping = !preference.matches;
+let visible = !document.hidden;
+
+function path(color, shape) {
+  ctx.beginPath();
+  shape(ctx);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function ellipse(x,y,rx,ry,color) {
+  path(color, p => p.ellipse(x,y,rx,ry,0,0,Math.PI*2));
+}
+function box(x,y,w,h,r,color) {
+  path(color, p => p.roundRect(x,y,w,h,r));
+}
+function line(color, width, shape) {
+  ctx.beginPath();
+  shape(ctx);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+function segment(ax,ay,bx,by,color,width) {
+  line(color,width,p=>{p.moveTo(ax,ay);p.lineTo(bx,by);});
+}
+function landscape() {
+  ellipse(352,227,271,25,'#ebeee1');
+  ellipse(349,207,251,21,'#eef0e5');
+  const hills = ctx.createLinearGradient(0,100,0,225);
+  hills.addColorStop(0,'#e4eadf');
+  hills.addColorStop(1,'#e4eadf20');
+  path(hills,p=>{
+    p.moveTo(400,221);p.quadraticCurveTo(442,165,478,120);
+    p.quadraticCurveTo(521,69,556,128);p.quadraticCurveTo(580,171,606,222);p.closePath();
+  });
+  path('#e3e9d8',p=>{
+    p.moveTo(506,225);p.quadraticCurveTo(534,166,566,168);
+    p.quadraticCurveTo(606,159,637,226);p.closePath();
+  });
+  box(166,125,9,102,4,'#97aa90');
+  path('#a3b49c',p=>{
+    p.moveTo(134,133);p.lineTo(202,133);p.lineTo(218,145);p.lineTo(202,157);
+    p.lineTo(134,157);p.closePath();
+  });
+  path('#bac8ae',p=>{
+    p.moveTo(188,171);p.lineTo(143,171);p.lineTo(130,181);p.lineTo(143,191);
+    p.lineTo(188,191);p.closePath();
+  });
+  segment(146,144,195,144,'#d7dfd0',2);
+  for (const [x,y,s] of [[97,226,1],[240,228,.65],[497,222,1],[637,229,.55]]) {
+    ellipse(x-7*s,y,13*s,6*s,'#9db98b');
+    ellipse(x+6*s,y-4*s,14*s,10*s,'#8eac7d');
+    ellipse(x+14*s,y,9*s,6*s,'#a6bf95');
+  }
+  for (const x of [112,251,438,606]) {
+    segment(x,234,x+9,234,'#b9c7ac',2);
+  }
+}
+
+function pose(time) {
+  const t = time / 1000;
+  const charge = Math.max(0,Math.min(1,(t-6.0)/.65));
+  const flight = Math.max(0,Math.min(1,(t-6.65)/1.06));
+  const land = Math.max(0,1-Math.abs(t-7.76)/.15);
+  const jump = 111*4*flight*(1-flight);
+  const bobs = t < 6.65 ? Math.sin(t*Math.PI*1.4) * (.5 + charge) : 0;
+  const pull = t < 6.65 ? Math.sin(t*Math.PI*1.4)*.5+.5 : 0;
+  return {jump, bobs, pull, land, charge: t<6.65 ? charge : 0, flight};
+}
+function explorer(time) {
+  const {jump,bobs,pull,land,charge,flight} = pose(time);
+  const x = 350-10*pull+(jump>0?Math.sin(flight*Math.PI*2)*11:0);
+  const y = 229-jump+bobs+9*land+8*charge;
+  const lean = -.13*pull+.12*charge + (jump>0 ? (flight-.5)*.62 : 0);
+  ellipse(351,231,Math.max(9,37-jump*.24),5,'#85967640');
+  const handX = x + 24;
+  const handY = y - 58;
+  const wave = Math.sin(time*.012)*12*pull;
+  line('#566044',2.9,p=>{
+    p.moveTo(196,229);
+    p.bezierCurveTo(241,231,291,236-wave,handX,handY);
+    p.bezierCurveTo(395,239+wave,437,230,476,228);
+  });
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(lean);
+  ctx.scale(1+land*.12,1-land*.08);
+  const kick = jump>0 ? 15 : 1.7*pull;
+  segment(-11,-29,-14-kick,-4,'#37464b',10);
+  segment(11,-29,14+kick,-5,'#37464b',10);
+  box(-23-kick,-7,17,8,3,'#332d27');
+  box(10+kick,-7,17,8,3,'#332d27');
+  box(-31,-78,20,46,8,'#7d5340');
+  box(-30,-77,15,37,6,'#a9704d');
+  path('#d29750',p=>{
+    p.moveTo(-24,-74);p.quadraticCurveTo(0,-86,22,-72);p.lineTo(27,-31);
+    p.quadraticCurveTo(0,-23,-24,-33);p.closePath();
+  });
+  segment(2,-75,4,-30,'#b3753d',2);
+  box(-17,-58,13,11,2,'#e6b66c');
+  segment(-19,-74,-24,-40,'#67483a',5);
+  const arm = jump>0 ? 22 : 0;
+  line('#bd8348',12,p=>{p.moveTo(-21,-68);p.lineTo(-34-arm,-54-arm);p.lineTo(-24-arm,-48-arm);});
+  ellipse(-23-arm,-48-arm,6,6,'#bd8063');
+  line('#dfa25a',12,p=>{p.moveTo(19,-68);p.lineTo(34+arm,-52-arm);p.lineTo(24+arm,-58-arm);});
+  ellipse(24+arm,-58-arm,6,6,'#c28d70');
+  ellipse(0,-91,22,24,'#ad7158');
+  ellipse(-20,-87,5,7,'#b77c60');
+  ellipse(20,-87,5,7,'#b77c60');
+  ellipse(2,-94,19,19,'#d59d79');
+  path('#47342c',p=>{
+    p.moveTo(-18,-88);p.quadraticCurveTo(-19,-70,1,-69);
+    p.quadraticCurveTo(20,-72,19,-87);p.quadraticCurveTo(10,-80,5,-86);
+    p.quadraticCurveTo(-5,-82,-18,-88);p.closePath();
+  });
+  const blink = time%2700>2580;
+  ellipse(-7,-94,1.8,blink?.65:2.25,'#352d26');
+  ellipse(9,-94,1.8,blink?.65:2.25,'#352d26');
+  ellipse(2,-89,3.1,2.7,'#b87a5e');
+  segment(-1,-78,6,-79,'#e5aa83',1.5);
+  path('#5b7550',p=>{
+    p.moveTo(-23,-101);p.lineTo(-20,-115);p.quadraticCurveTo(0,-129,19,-113);
+    p.lineTo(23,-101);p.closePath();
+  });
+  box(-22,-108,43,8,3,'#41573d');
+  ellipse(2,-101,30,4,'#4d6645');
+  ctx.restore();
+  const burst = Math.max(0,1-Math.abs(time-6690)/360);
+  if (burst) {
+    ctx.save();
+    ctx.globalAlpha=burst*.85;
+    for (let i=0;i<10;i++) {
+      const a=i*Math.PI/5;
+      const r=53+(1-burst)*50;
+      segment(x+Math.cos(a)*r,y-58+Math.sin(a)*r,x+Math.cos(a)*(r+8),y-58+Math.sin(a)*(r+8),'#b68e46',2.4);
+    }
+    ctx.restore();
+  }
+  if (land) {
+    ctx.save();ctx.globalAlpha=land*.65;
+    ellipse(x-26,229,12,3,'#b8ae8b');ellipse(x+27,231,14,3,'#b8ae8b');
+    ctx.restore();
+  }
+}
+function draw(time) {
+  ctx.clearRect(0,0,700,274);
+  landscape();
+  explorer(time);
+}
+function tick(now) {
+  if (started === undefined) started = now;
+  const elapsed = now-started;
+  draw(looping ? elapsed%length : Math.min(elapsed,length));
+  if (looping || elapsed<length) frame=requestAnimationFrame(tick);
+}
+function restart() {
+  cancelAnimationFrame(frame);
+  started=undefined;
+  if (!home && visible) frame=requestAnimationFrame(tick);
+}
+document.querySelector('.replay').onclick=restart;
+preference.addEventListener('change',()=>{
+  looping=!preference.matches;
+  cancelAnimationFrame(frame);
+  if (looping) restart(); else draw(0);
+});
+document.addEventListener('visibilitychange',()=>{
+  visible=!document.hidden;
+  if (!visible) cancelAnimationFrame(frame); else if (looping) restart();
+});
+if (!home) {
+  draw(0);
+  if (looping) restart();
+}
+</script>
+</body>
+</html>
